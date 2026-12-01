@@ -23,21 +23,11 @@ for (const file of await readdir(SRC)) {
   console.log('ok', name)
 }
 
-// Favicon: círculo da ilustração PersonaDev (src-images/PersonaDev.png)
-const iconBase = sharp(path.join(SRC, 'PersonaDev.png'))
-  .extract({ left: 170, top: 115, width: 480, height: 480 })
-  .composite([
-    { input: Buffer.from('<svg><circle cx="240" cy="240" r="240"/></svg>'), blend: 'dest-in' },
-  ])
-  .png()
-const icon = await iconBase.toBuffer()
+// Favicon: src-images/PersonaDev.png já é o ícone pronto (quadrado, fundo opaco)
+const icon = path.join(SRC, 'PersonaDev.png')
 await sharp(icon).resize(32).png().toFile('public/favicon-32.png')
 await sharp(icon).resize(192).png().toFile('public/favicon-192.png')
-// Apple não aceita transparência: fundo da marca
-await sharp({ create: { width: 180, height: 180, channels: 4, background: '#050810' } })
-  .composite([{ input: await sharp(icon).resize(160).toBuffer(), left: 10, top: 10 }])
-  .png()
-  .toFile('public/apple-touch-icon.png')
+await sharp(icon).resize(180).flatten({ background: '#000' }).png().toFile('public/apple-touch-icon.png')
 
 // Imagem de compartilhamento 1200x630
 const persona = await sharp(path.join(SRC, 'FotoPerfil.jpeg'))
