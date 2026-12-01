@@ -1,0 +1,9 @@
+# A Vercel roda `npm run build` no servidor; só sobe o que o build precisa.
+node_modules
+dist
+dist-ssr
+src-images
+netlify.toml
+README.md
+tsconfig.tsbuildinfo
+*.local

@@ -1,0 +1,363 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-bg: #050810;
+  --color-bg2: #0b0f1e;
+  --color-surface: rgb(255 255 255 / 0.04);
+  --color-line: rgb(255 255 255 / 0.08);
+  --color-cyan: #00e5c8;
+  --color-violet: #7c5cfc;
+  --color-pink: #f048b8;
+  --color-ink: #e8eaf0;
+  --color-muted: #6b7280;
+  /* #6b7280 não passa AA para texto pequeno sobre #050810; usamos "soft" no corpo de texto */
+  --color-soft: #9ca3b0;
+
+  --font-display: 'Syne', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'DM Sans Variable', ui-sans-serif, system-ui, sans-serif;
+
+  --radius-card: 16px;
+  --ease-brand: cubic-bezier(0.4, 0, 0.2, 1);
+  --default-transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  --default-transition-duration: 350ms;
+}
+
+@layer base {
+  html {
+    background: var(--color-bg);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+  }
+  /* Lenis cuida do smooth scroll; sem Lenis (reduced motion) o salto é instantâneo */
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+  body {
+    font-family: var(--font-sans);
+    line-height: 1.65;
+    overflow-x: clip;
+  }
+  ::selection {
+    background: rgb(0 229 200 / 0.3);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-cyan);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  section[id] {
+    scroll-margin-top: 72px;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+  }
+}
+
+/* No modo leve (celular) não há 3D para esperar: o loader não aparece (espelha lowPower em device.ts) */
+@media (max-width: 767px), (pointer: coarse) {
+  .loader {
+    display: none;
+  }
+}
+
+/* Textura de ruído sobre a página toda */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@utility glass {
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  /* blur de fundo só no desktop: no celular custa caro e quase não aparece */
+  @media (min-width: 1024px) and (pointer: fine) {
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+}
+
+@utility text-gradient {
+  background: linear-gradient(100deg, var(--color-violet), var(--color-cyan) 70%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@utility bg-brand {
+  background-image: linear-gradient(120deg, var(--color-violet), var(--color-cyan));
+}
+
+@layer components {
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-cyan);
+    margin-bottom: 1rem;
+  }
+  .tag::before {
+    content: '';
+    width: 28px;
+    height: 1px;
+    background: linear-gradient(90deg, var(--color-violet), var(--color-cyan));
+  }
+  .section-title {
+    /* Syne 800 é bem larga: no celular escala com a tela; com 2 colunas (≥1024) fica menor */
+    font-size: clamp(1.4rem, 0.4rem + 5vw, 3rem);
+    font-weight: 800;
+  }
+  @media (min-width: 1024px) {
+    .section-title {
+      font-size: clamp(2rem, 3.3vw, 3rem);
+    }
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 48px;
+    padding: 0 20px;
+    border-radius: 12px;
+    font-weight: 500;
+    transition:
+      box-shadow 0.35s var(--ease-brand),
+      background-color 0.35s var(--ease-brand),
+      border-color 0.35s var(--ease-brand),
+      color 0.35s var(--ease-brand);
+    will-change: transform;
+  }
+  @media (min-width: 640px) {
+    .btn {
+      padding: 0 26px;
+    }
+  }
+  .btn-primary {
+    color: #fff;
+    background-image: linear-gradient(
+      120deg,
+      var(--color-violet),
+      #4f7bf0 55%,
+      var(--color-cyan) 130%
+    );
+    box-shadow: 0 8px 28px rgb(124 92 252 / 0.35);
+  }
+  .btn-primary:hover {
+    box-shadow: 0 12px 38px rgb(0 229 200 / 0.35);
+  }
+  .btn-secondary {
+    border: 1px solid var(--color-line);
+    background: var(--color-surface);
+    color: var(--color-ink);
+  }
+  .btn-secondary:hover {
+    border-color: var(--color-cyan);
+    color: var(--color-cyan);
+  }
+
+  .icon-btn {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    border: 1px solid var(--color-line);
+    background: var(--color-surface);
+    color: var(--color-soft);
+    transition: all 0.35s var(--ease-brand);
+  }
+  .icon-btn:hover {
+    color: var(--color-cyan);
+    border-color: var(--color-cyan);
+    transform: translateY(-3px);
+    box-shadow: 0 6px 18px rgb(0 229 200 / 0.2);
+  }
+}
+
+/* Cards com tilt: as variáveis são escritas pelo hook useTilt */
+.tilt {
+  --rx: 0deg;
+  --ry: 0deg;
+  --gx: 50%;
+  --gy: 50%;
+  --glare: 0;
+  transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));
+  transform-style: preserve-3d;
+  transition: transform 0.5s var(--ease-brand);
+}
+.tilt.is-tilting {
+  transition: transform 0.12s linear;
+}
+.tilt-glare {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: var(--glare);
+  background: radial-gradient(
+    circle at var(--gx) var(--gy),
+    rgb(255 255 255 / 0.16),
+    transparent 55%
+  );
+  transition: opacity 0.4s var(--ease-brand);
+  mix-blend-mode: overlay;
+}
+
+/* Revelação de títulos por palavra (em layer para utilitários como `block` poderem sobrescrever) */
+@layer components {
+  .word {
+    display: inline-block;
+    /* corta só embaixo (a palavra sobe de dentro da máscara), sem cortar letras nas laterais */
+    clip-path: inset(-0.4em -0.6em 0 -0.6em);
+    vertical-align: top;
+    padding-bottom: 0.08em;
+  }
+  .word > span {
+    display: inline-block;
+  }
+}
+
+@keyframes wave {
+  0%,
+  60%,
+  100% {
+    transform: rotate(0);
+  }
+  10%,
+  30% {
+    transform: rotate(14deg);
+  }
+  20% {
+    transform: rotate(-8deg);
+  }
+  40% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(10deg);
+  }
+}
+.wave {
+  display: inline-block;
+  transform-origin: 70% 70%;
+  animation: wave 2.4s infinite;
+}
+
+@keyframes pulse-dot {
+  0% {
+    box-shadow: 0 0 0 0 rgb(0 229 200 / 0.6);
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgb(0 229 200 / 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgb(0 229 200 / 0);
+  }
+}
+.pulse-dot {
+  animation: pulse-dot 2s infinite;
+}
+
+@keyframes scroll-cue {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  50% {
+    transform: translateY(6px);
+    opacity: 0.5;
+  }
+}
+.scroll-cue {
+  animation: scroll-cue 1.8s var(--ease-brand) infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+.caret {
+  animation: blink 1s steps(1) infinite;
+}
+
+/* Menu mobile (<dialog>) */
+.mobile-menu {
+  opacity: 0;
+  transition:
+    opacity 0.35s var(--ease-brand),
+    display 0.35s allow-discrete,
+    overlay 0.35s allow-discrete;
+}
+.mobile-menu[open] {
+  opacity: 1;
+}
+@starting-style {
+  .mobile-menu[open] {
+    opacity: 0;
+  }
+}
+.mobile-menu::backdrop {
+  background: transparent;
+}
+
+/* Cursor customizado (só com mouse) */
+.has-cursor,
+.has-cursor * {
+  cursor: none !important;
+}
+.has-cursor input,
+.has-cursor textarea {
+  cursor: text !important;
+}
+.cursor-ring {
+  transition:
+    scale 0.35s var(--ease-brand),
+    background-color 0.35s var(--ease-brand),
+    border-color 0.35s var(--ease-brand);
+}
+.cursor-ring.is-active {
+  scale: 1.8;
+  background: rgb(0 229 200 / 0.08);
+  border-color: var(--color-cyan);
+}
+
+/* Pontos da timeline acendem quando o scroll passa por eles */
+.timeline-dot {
+  transition:
+    border-color 0.5s var(--ease-brand),
+    box-shadow 0.5s var(--ease-brand);
+}
+.timeline-dot.is-lit {
+  border-color: var(--color-cyan);
+  box-shadow: 0 0 24px rgb(0 229 200 / 0.45);
+}
+.timeline-dot.is-lit > span {
+  background: var(--color-cyan);
+  scale: 1.4;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
